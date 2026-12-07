@@ -1,0 +1,33 @@
+name: human-writing 가져오기
+
+# hy0909/skills 의 human-writing 폴더를 이 저장소로 그대로 가져온다.
+# 매시간 한 번 돌고, Actions 화면에서 직접 돌릴 수도 있다.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 원본 받기
+        run: git clone --depth 1 https://github.com/hy0909/skills.git "$RUNNER_TEMP/src"
+      - name: human-writing 폴더 맞추기
+        run: rsync -a --delete "$RUNNER_TEMP/src/human-writing/" human-writing/
+      - name: 바뀐 것이 있으면 커밋
+        run: |
+          git add human-writing
+          if git diff --cached --quiet; then
+            echo "바뀐 것 없음"
+            exit 0
+          fi
+          SRC=$(git -C "$RUNNER_TEMP/src" rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "human-writing 을 원본(hy0909/skills@$SRC)과 맞춤"
+          git push
