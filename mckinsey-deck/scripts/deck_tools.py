@@ -3,7 +3,7 @@
 색·글꼴 값, 글상자·도형·선 도우미, 칸 아이콘(icon)과 칸 없는 아이콘(bare),
 채운 둥근 플랫 아이콘 함수(ic_*)를 담는다. 모든 좌표 단위는 pt(16:9 = 960×540).
 """
-import sys, copy
+import sys, copy, math
 from pptx import Presentation
 from pptx.util import Pt
 from pptx.dml.color import RGBColor
@@ -537,3 +537,156 @@ def number_band(sh, y, tag, items, conclusion=None, note=None, x=36, w=888, h=52
         stext(sh, cx + 16, y + 27, cw - 24, 15, [(small, "본문")], anchor="m", wrap=False)
     if note:
         stext(sh, x, y + h + 6, w, 12, [("주: " + note, "주")], wrap=False)
+
+
+# ---------- 더한 아이콘과 장면 그림 (SKILL.md 2-2, 3) ----------
+def rbox(sh, x, y, w, h, fill, r=6, name=None):
+    """둥근 상자. r 은 pt(짧은 변의 30%를 넘지 않게 줄인다)."""
+    return shape(sh, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, fill, min(0.5, min(r, min(w, h) * 0.3) / min(w, h)), name)
+
+
+
+def _arc(cx, cy, r, a0, a1, n=14):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
+             cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+def ic_wifi(i):
+    i.stroke(_arc(12, 19, 14.5, 222, 318), 2.6)
+    i.stroke(_arc(12, 19, 9.3, 222, 318), 2.6)
+    i.stroke(_arc(12, 19, 4.3, 225, 315, 8), 2.6)
+    i.oval(10.3, 17.6, 3.4, 3.4)
+
+
+def ic_glasses(i):
+    i.stroke([(3.2, 10.5), (4.4, 6.4), (6.6, 5.6)], 2.0)
+    i.stroke([(20.8, 10.5), (19.6, 6.4), (17.4, 5.6)], 2.0)
+    i.rr(1.5, 9.5, 9.2, 8.2, 0.36); i.rr(13.3, 9.5, 9.2, 8.2, 0.36)
+    i.stroke([(10.4, 12.2), (13.6, 12.2)], 2.0)
+    i.oval(17.9, 11.2, 2.6, 2.6, i.bg)
+
+
+def ic_door(i):
+    i.rr(4.5, 2, 15, 20, 0.14)
+    i.rr(7.2, 4.8, 9.6, 14.4, 0.1, i.bg)
+    i.fillp([(7.2, 4.8), (14.2, 6.6), (14.2, 21), (7.2, 19.2)])
+    i.oval(11.2, 12.2, 1.9, 1.9, i.bg)
+
+
+def ic_bell(i):
+    i.oval(10.6, 1.6, 2.8, 2.8)
+    i.box(MSO_SHAPE.ROUND_2_SAME_RECTANGLE, 5.2, 3.6, 13.6, 13.4, None, [0.5, 0])
+    i.rr(3, 15.6, 18, 3, 0.5)
+    i.oval(9.8, 19.4, 4.4, 3.2)
+
+
+def ic_monitor(i):
+    i.rr(1.8, 3, 20.4, 14.4, 0.16)
+    i.rr(4, 5.2, 16, 10, 0.1, i.bg)
+    i.rr(10.4, 17, 3.2, 3.2, 0.1)
+    i.rr(6.8, 19.4, 10.4, 2.4, 0.5)
+
+
+def ic_mic(i):
+    i.rr(8.4, 1.8, 7.2, 12.6, 0.5)
+    i.stroke(_arc(12, 10.6, 7, 0, 180), 2.0)
+    i.stroke([(12, 17.8), (12, 20.6)], 2.0)
+    i.rr(7.8, 20, 8.4, 2.2, 0.5)
+
+
+def ic_keyboard(i):
+    i.rr(1.5, 5.5, 21, 13, 0.2)
+    for r_, xs in ((8.4, (4.4, 8.3, 12.2, 16.2)), (11.6, (4.4, 8.3, 12.2, 16.2))):
+        for c_ in xs:
+            i.rr(c_, r_, 2.6, 2.0, 0.3, i.bg)
+    i.rr(6.6, 14.8, 10.8, 2.0, 0.4, i.bg)
+
+
+def ic_phone(i):
+    i.rr(6.2, 1.5, 11.6, 21, 0.2)
+    i.rr(8.1, 4.2, 7.8, 13.2, 0.1, i.bg)
+    i.oval(11, 18.7, 2, 2, i.bg)
+
+
+def ic_doc(i):
+    i.rr(4.2, 1.8, 15.6, 20.4, 0.16)
+    i.rr(7.4, 6.6, 9.2, 2.0, 0.5, i.bg); i.rr(7.4, 10.8, 9.2, 2.0, 0.5, i.bg); i.rr(7.4, 15, 5.6, 2.0, 0.5, i.bg)
+
+
+def ic_image(i):
+    i.rr(1.8, 3.8, 20.4, 16.4, 0.16)
+    i.oval(14.6, 6.8, 3.4, 3.4, i.bg)
+    i.fillp([(4.4, 17.4), (9.4, 10.2), (12.6, 14.4), (14.8, 12.2), (19.6, 17.4)], i.bg)
+
+
+def _dash(c, head=False):
+    ln = c.line._get_or_add_ln()
+    etree.SubElement(ln, qn("a:prstDash")).set("val", "dash")
+    if head:
+        etree.SubElement(ln, qn("a:tailEnd")).set("type", "triangle")
+    return c
+
+
+def _bracket(sh, cx, cy, hw, hh, color, k=7):
+    """얼굴·사람을 인식했다는 모서리 꺾쇠 네 개."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            X, Y = cx + sx * hw, cy + sy * hh
+            poly(sh, [(X - sx * k, Y), (X, Y), (X, Y - sy * k)], color, 1.6, closed=False)
+
+
+def scene_screen(sh, x, y, w, h, kind):
+    """장면 그림 예: 화면에 잡힌 책상 앞 사람(SKILL.md 2-2). 장소 소품(책상·의자·종이·녹화 표시)을 그리고,
+    인식한 대상에 꺾쇠를 친다. 파랑 꺾쇠 = 평소 모습, 빨강 = 다시 볼 대상.
+    kind: normal(평소) | gaze(시선이 화면 밖) | empty(자리 비움, 점선 윤곽) | extra(다른 사람 등장).
+    다른 장면을 그릴 때도 이 함수처럼 장소·평소 모습·달라진 점·표시를 나눠 그린다."""
+    ix, iy, iw, ih = x + 5, y + 5, w - 10, h - 10
+    rbox(sh, x, y, w, h, NAVY, 6, "화면 틀")
+    rbox(sh, ix, iy, iw, ih, TILE, 3, "화면 안")
+    dy = iy + ih - 20                       # 책상 윗면
+    cx = x + w / 2
+    shape(sh, MSO_SHAPE.OVAL, ix + 9, iy + 8, 5, 5, RED, None, "녹화 표시")
+    rbox(sh, ix + 18, iy + 9, 24, 3.2, "C4CBD2", 1.6)
+
+    def chair(px):
+        rbox(sh, px - 25, dy - 46, 50, 50, "D7D9E0", 6, "의자")
+
+    def man(px, color, look=(0, 0), s=1.0, eyes=True):
+        shape(sh, MSO_SHAPE.ROUND_2_SAME_RECTANGLE, px - 23 * s, dy - 27 * s, 46 * s, 27 * s + 4, color, [0.5, 0], "몸")
+        shape(sh, MSO_SHAPE.OVAL, px - 11 * s, dy - 52 * s, 22 * s, 22 * s, color, None, "머리")
+        if eyes:
+            for ex in (-5.2, 2.2):
+                shape(sh, MSO_SHAPE.OVAL, px + (ex + look[0]) * s, dy - 43 * s + look[1], 3 * s, 3 * s, WHITE, None, "눈")
+
+    def desk(px, paper=True):
+        shape(sh, MSO_SHAPE.RECTANGLE, ix, dy, iw, 20, "C4CBD2", None, "책상")
+        if paper:
+            rbox(sh, px - 20, dy + 5, 26, 10, WHITE, 2, "종이")
+            rbox(sh, px + 12, dy + 8, 14, 2.6, NAVY, 1.3, "펜")
+
+    if kind in ("normal", "gaze"):
+        px = cx if kind == "normal" else cx - 34
+        chair(px)
+        man(px, BLUE, (0, 0) if kind == "normal" else (3.2, 1.2))
+        desk(px)
+        _bracket(sh, px, dy - 41, 17, 17, BLUE if kind == "normal" else RED)
+        if kind == "gaze":
+            c = line(sh, px + 16, dy - 39, ix + iw - 16, dy - 20, RED, 1.5, cap=False); c.name = "시선 방향"
+            _dash(c, head=True)
+            rbox(sh, ix + iw - 44, dy - 14, 30, 14, "8A939B", 3, "화면 밖 물체")
+    elif kind == "empty":
+        chair(cx)
+        for kind_, a in ((MSO_SHAPE.OVAL, (cx - 11, dy - 52, 22, 22)), (MSO_SHAPE.ROUND_2_SAME_RECTANGLE, (cx - 23, dy - 27, 46, 27))):
+            g = sh.add_shape(kind_, Pt(a[0]), Pt(a[1]), Pt(a[2]), Pt(a[3])); g.name = "자리 비운 사람"
+            g.fill.background(); g.line.color.rgb = rgb(RED); g.line.width = Pt(1.2); _dash(g)
+            if kind_ != MSO_SHAPE.OVAL:
+                g.adjustments[0] = 0.5; g.adjustments[1] = 0
+        desk(cx)
+        _bracket(sh, cx, dy - 30, 32, 28, RED)
+    else:  # extra
+        px, qx = cx - 44, ix + iw - 44
+        chair(px); man(px, BLUE)
+        man(qx, "8A939B", (-3, 0.6), s=1.12)
+        desk(px)
+        _bracket(sh, px, dy - 41, 17, 17, BLUE)
+        _bracket(sh, qx, dy - 46, 19, 19, RED)
